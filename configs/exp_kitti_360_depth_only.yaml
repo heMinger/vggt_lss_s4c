@@ -1,0 +1,36 @@
+defaults:
+    - exp_kitti_360
+    - _self_
+
+# Depth-only training experiment:
+# - Disable RGB reconstruction + segmentation losses
+# - Increase sparse LiDAR depth-bin supervision weight
+
+name: "kitti_360_depth_only"
+
+# Avoid segmentation forward/loss/metrics
+segmentation_mode: null
+
+loss:
+    # Disable RGB reconstruction terms
+    lambda_coarse: 0
+    lambda_fine: 0
+
+    # Disable segmentation term
+    lambda_segmentation: 0
+
+    # Disable regularizers by default (keep experiment focused)
+    lambda_edge_aware_smoothness: 0
+    lambda_depth_reg: 0
+    lambda_depth_smoothness: 0
+    lambda_entropy: 0
+    lambda_density_entropy: 0
+    lambda_alpha_reg: 0
+    lambda_surfaceness_reg: 0
+
+    # Increase sparse LiDAR supervision weight
+    lambda_depth_supervision: 1.0
+
+    # Optional: metric depth regression (log-space L1) using LiDAR depth maps.
+    # Keep 0 by default; enable via CLI for A/B.
+    lambda_depth_l1: 0.0

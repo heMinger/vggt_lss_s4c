@@ -1,0 +1,55 @@
+name: "Default"
+model: "default"
+seed: 0
+output_path: "out/default"
+
+batch_size: 16
+num_workers: 4
+# num_workers: 1
+
+eval_use_iters: true
+vis_use_iters: true
+validate_every: 1000
+visualize_every: 500
+
+log_every_iters: 1
+log_tb_train_every_iters: -1
+log_tb_val_every_iters: -1
+log_tb_vis_every_iters: 1
+
+checkpoint_every: 500
+resume_from: null
+
+# Optional: load ONLY model weights from a checkpoint (no trainer/optimizer state).
+# Useful for evaluation sweeps (e.g., sweeping lss_mask_inbounds_tau) where you don't want
+# checkpoint iteration counters to affect stop_iteration.
+model_only_from: null
+
+loss_during_validation: false
+num_epochs: 150
+stop_iteration: null
+
+# Optional: limit how many training iterations (batches) to run per epoch.
+# If set (e.g., 1000), each epoch will run exactly K iterations even if the
+# dataloader has more batches. Useful for "small dataset" style training.
+train_epoch_length: null
+
+# If true, when resuming from a checkpoint, override the optimizer's LR with `learning_rate`.
+# Default is false to keep exact-resume behavior.
+override_lr_on_resume: false
+
+learning_rate: 1e-4
+# learning_rate: 1e-3
+warmup_steps: 10000
+decay_rate: 0.5
+decay_steps: 100000
+num_steps: 100000
+
+backend: null
+nproc_per_node: null
+with_amp: false
+
+# Default loss options live in experiment configs (e.g., exp_kitti_360*.yaml),
+# but we keep new loss knobs here for discoverability when using structured configs.
+loss:
+  lambda_depth_l1: 0.0

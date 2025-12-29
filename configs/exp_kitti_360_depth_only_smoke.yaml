@@ -1,0 +1,15 @@
+defaults:
+    - exp_kitti_360_smoke
+    - _self_
+
+# Smoke test for depth-only loss wiring.
+name: "kitti_360_depth_only_smoke"
+
+segmentation_mode: null
+
+loss:
+    lambda_coarse: 0
+    lambda_fine: 0
+    lambda_segmentation: 0
+    lambda_edge_aware_smoothness: 0
+    lambda_depth_supervision: 1.0

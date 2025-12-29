@@ -1,0 +1,129 @@
+[2025-12-28 00:54:57,628][dinov2][INFO] - using MLP layer as FFN
+[2025-12-28 00:55:50,951][numexpr.utils][INFO] - Note: NumExpr detected 32 cores but "NUMEXPR_MAX_THREADS" not set, so enforcing safe limit of 16.
+[2025-12-28 00:55:50,951][numexpr.utils][INFO] - NumExpr defaulting to 16 threads.
+[2025-12-28 01:09:27,098][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 01:09:37,351][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:10.061
+[2025-12-28 01:09:37,352][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:10.245
+[2025-12-28 01:24:31,449][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 01:28:28,101][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:56.482
+[2025-12-28 01:28:28,101][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:56.643
+[2025-12-28 01:28:28,166][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 01:28:31,975][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.668
+[2025-12-28 01:28:31,976][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.809
+[2025-12-28 01:42:15,280][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 01:42:19,095][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.658
+[2025-12-28 01:42:19,095][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.805
+[2025-12-28 01:57:18,717][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:01:00,132][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.255
+[2025-12-28 02:01:00,132][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.415
+[2025-12-28 02:01:00,200][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:01:03,922][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.581
+[2025-12-28 02:01:03,923][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.722
+[2025-12-28 02:14:50,444][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:14:54,417][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.830
+[2025-12-28 02:14:54,417][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.973
+[2025-12-28 02:29:40,869][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:33:21,983][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:40.949
+[2025-12-28 02:33:21,983][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.105
+[2025-12-28 02:33:22,052][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:33:26,131][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.935
+[2025-12-28 02:33:26,132][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.079
+[2025-12-28 02:47:15,404][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 02:47:19,273][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.728
+[2025-12-28 02:47:19,273][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.869
+[2025-12-28 03:01:59,603][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:05:41,530][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.756
+[2025-12-28 03:05:41,530][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.918
+[2025-12-28 03:05:41,597][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:05:45,331][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.597
+[2025-12-28 03:05:45,332][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.734
+[2025-12-28 03:19:32,544][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:19:36,411][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.725
+[2025-12-28 03:19:36,411][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.867
+[2025-12-28 03:34:03,468][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:37:44,794][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.165
+[2025-12-28 03:37:44,794][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.317
+[2025-12-28 03:37:44,864][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:37:48,861][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.855
+[2025-12-28 03:37:48,861][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.997
+[2025-12-28 03:51:35,278][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 03:51:39,069][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.647
+[2025-12-28 03:51:39,069][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.791
+[2025-12-28 04:06:07,205][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:09:49,363][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.998
+[2025-12-28 04:09:49,364][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:42.149
+[2025-12-28 04:09:49,431][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:09:53,240][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.667
+[2025-12-28 04:09:53,240][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.809
+[2025-12-28 04:23:40,405][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:23:44,195][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.645
+[2025-12-28 04:23:44,195][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.790
+[2025-12-28 04:38:06,337][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:41:49,643][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:43.147
+[2025-12-28 04:41:49,643][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:43.297
+[2025-12-28 04:41:49,714][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:41:53,430][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.574
+[2025-12-28 04:41:53,430][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.716
+[2025-12-28 04:55:38,632][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 04:55:42,586][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.798
+[2025-12-28 04:55:42,586][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.945
+[2025-12-28 05:10:10,404][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:13:53,520][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:42.968
+[2025-12-28 05:13:53,529][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:43.124
+[2025-12-28 05:13:53,605][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:13:57,339][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.590
+[2025-12-28 05:13:57,339][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.734
+[2025-12-28 05:27:44,092][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:27:48,027][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.790
+[2025-12-28 05:27:48,027][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.935
+[2025-12-28 05:42:07,887][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:45:49,395][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.352
+[2025-12-28 05:45:49,404][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.517
+[2025-12-28 05:45:49,473][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:45:53,263][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.648
+[2025-12-28 05:45:53,263][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.790
+[2025-12-28 05:59:38,970][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 05:59:42,943][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.815
+[2025-12-28 05:59:42,944][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.974
+[2025-12-28 06:14:12,086][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 06:17:53,759][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:41.517
+[2025-12-28 06:17:53,760][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:41.665
+[2025-12-28 06:17:53,827][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 06:17:57,855][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.886
+[2025-12-28 06:17:57,855][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.029
+[2025-12-28 06:31:44,982][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 06:31:49,277][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:04.148
+[2025-12-28 06:31:49,278][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.295
+[2025-12-28 06:45:49,889][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 06:49:08,773][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:18.721
+[2025-12-28 06:49:08,773][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:18.875
+[2025-12-28 06:49:08,841][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 06:49:12,592][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.599
+[2025-12-28 06:49:12,592][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.751
+[2025-12-28 07:02:11,176][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:02:14,969][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.633
+[2025-12-28 07:02:14,969][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.784
+[2025-12-28 07:14:37,822][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:17:53,840][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:15.860
+[2025-12-28 07:17:53,840][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:16.009
+[2025-12-28 07:17:53,916][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:17:57,346][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.285
+[2025-12-28 07:17:57,346][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.430
+[2025-12-28 07:30:21,256][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:30:25,890][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:04.362
+[2025-12-28 07:30:25,890][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.601
+[2025-12-28 07:45:08,978][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:48:51,564][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:42.404
+[2025-12-28 07:48:51,564][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:42.577
+[2025-12-28 07:48:51,634][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 07:48:55,463][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.684
+[2025-12-28 07:48:55,463][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.829
+[2025-12-28 08:02:41,369][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 08:02:46,055][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:04.473
+[2025-12-28 08:02:46,055][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.677
+[2025-12-28 08:17:27,806][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 08:21:10,410][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:03:42.341
+[2025-12-28 08:21:10,410][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:03:42.574
+[2025-12-28 08:21:10,481][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2025-12-28 08:21:14,415][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:03.788
+[2025-12-28 08:21:14,415][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:03.934

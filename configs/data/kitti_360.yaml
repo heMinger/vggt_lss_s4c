@@ -1,0 +1,25 @@
+type: "KITTI_360"
+data_path: "/data/lmh_data/KITTI360"
+data_segmentation_path: "/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr"
+pose_path: "/data/lmh_data/KITTI360/poses"
+split_path: "datasets/kitti_360/splits/sscbench"
+image_size: [ 192, 640 ]
+data_stereo: true
+data_fisheye: true
+data_fc: 2
+fisheye_rotation: -15
+fisheye_offset: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]
+is_preprocessed: false
+constrain_to_datapoints: True
+
+# Pseudo depth GT source:
+# - lidar: project velodyne into the target camera (sparse)
+# - da3: load DepthAnything3 metric depth maps from PNG (dense)
+depth_source: "da3"
+depth_da3_path: "/data/lmh_data/KITTI360/data_2d_depth_da3"
+# DepthAnything3 save format in Depth-Anything-3/process_kitti.py:
+#   depth_uint16 = depth_meters * DEPTH_SCALE
+depth_da3_scale: 256.0
+
+data_segmentation: true
+

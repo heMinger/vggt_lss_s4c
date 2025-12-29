@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/lmh/vggt_lss_s4c_DA3/scripts/benchmarks/sscbench/evaluate_model_sscbench.py", line 6, in <module>
+    import matplotlib.pyplot as plt
+  File "/home/lmh/anaconda3/envs/s4c/lib/python3.10/site-packages/matplotlib/__init__.py", line 157, in <module>
+    from packaging.version import parse as parse_version
+ModuleNotFoundError: No module named 'packaging'

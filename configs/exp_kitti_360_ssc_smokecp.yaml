@@ -1,0 +1,35 @@
+defaults:
+  - exp_kitti_360
+  - _self_
+
+# Smoke run that *guarantees* a checkpoint for SSCBench eval.
+# Purpose: validate train→ckpt→export→eval pipeline quickly.
+name: "kitti_360_ssc_smokecp"
+
+num_epochs: 999
+stop_iteration: 220
+
+batch_size: 1
+
+validate_every: 999999
+run_validation_on_completed: false
+
+# Save at 100 and 200 so we always have something to evaluate.
+checkpoint_every: 100
+
+vis_use_iters: true
+visualize_every: 200
+
+model_conf:
+  use_ssc_head: true
+  n_frames_render: 1
+  ray_batch_size: 1024
+
+loss:
+  lambda_depth_supervision: 0.0
+  lambda_depth_l1: 0.0
+  lambda_segmentation: 0.0
+
+  lambda_render_depth: 0.3
+  lambda_render_semantic: 0.1
+  lambda_depth_scale_reg: 0.01

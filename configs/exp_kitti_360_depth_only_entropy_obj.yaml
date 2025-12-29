@@ -1,0 +1,22 @@
+defaults:
+    - exp_kitti_360_depth_only
+    - _self_
+
+# Depth-only + ray-entropy regularization gated to object-present rays.
+# Objectness proxy: per-ray opacity = sum(weights) along ray.
+# Gate is safety-valve style: gate = clamp(opacity / tau, 0..1).
+
+name: "kitti_360_depth_only_entropy_obj"
+
+loss:
+    # Enable ray-entropy regularizer (start small; tune if needed)
+    lambda_entropy: 0.0001
+
+    # Apply entropy only on object/surface rays
+    ray_entropy_object_only: true
+
+    # Safety-valve tau for the object gate (set 0 to use hard threshold instead)
+    ray_entropy_object_tau: 0.05
+
+    # Used only if tau==0
+    ray_entropy_object_thresh: 0.01

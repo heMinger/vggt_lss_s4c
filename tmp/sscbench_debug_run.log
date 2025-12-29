@@ -1,0 +1,88 @@
+Mon Dec 22 21:30:38 2025       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.127.05             Driver Version: 550.127.05     CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A6000               Off |   00000000:01:00.0 Off |                  Off |
+| 48%   66C    P2             92W /  300W |   31570MiB /  49140MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A   1086643      C   python                                      31564MiB |
++-----------------------------------------------------------------------------------------+
+Traceback (most recent call last):
+  File "/home/lmh/vggt_lss_s4c_DA3/scripts/benchmarks/sscbench/evaluate_model_sscbench.py", line 11, in <module>
+    from scripts.benchmarks.sscbench.generate_ply_sequence import get_cam_k
+  File "/home/lmh/vggt_lss_s4c_DA3/./scripts/benchmarks/sscbench/generate_ply_sequence.py", line 33, in <module>
+    from models.bts.model import BTSNet, ImageRaySampler
+  File "/home/lmh/vggt_lss_s4c_DA3/./models/bts/model/__init__.py", line 1, in <module>
+    from .image_processor import make_image_processor, PerceptualProcessor, RGBProcessor, PatchProcessor, AutoMaskingWrapper
+  File "/home/lmh/vggt_lss_s4c_DA3/./models/bts/model/image_processor.py", line 5, in <module>
+    import lpips
+  File "/home/lmh/anaconda3/envs/s4c/lib/python3.10/site-packages/lpips/__init__.py", line 11, in <module>
+    from lpips.lpips import *
+  File "/home/lmh/anaconda3/envs/s4c/lib/python3.10/site-packages/lpips/lpips.py", line 9, in <module>
+    from . import pretrained_networks as pn
+  File "/home/lmh/anaconda3/envs/s4c/lib/python3.10/site-packages/lpips/pretrained_networks.py", line 3, in <module>
+    from torchvision import models as tv
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/__init__.py", line 10, in <module>
+    from torchvision import _meta_registrations, datasets, io, models, ops, transforms, utils  # usort:skip
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/models/__init__.py", line 2, in <module>
+    from .convnext import *
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/models/convnext.py", line 9, in <module>
+    from ..ops.misc import Conv2dNormActivation, Permute
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/ops/__init__.py", line 23, in <module>
+    from .poolers import MultiScaleRoIAlign
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/ops/poolers.py", line 10, in <module>
+    from .roi_align import roi_align
+  File "/home/lmh/.local/lib/python3.10/site-packages/torchvision/ops/roi_align.py", line 7, in <module>
+    from torch._dynamo.utils import is_compile_supported
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/__init__.py", line 13, in <module>
+    from . import (
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/aot_compile.py", line 15, in <module>
+    from . import convert_frame
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/convert_frame.py", line 57, in <module>
+    from torch._dynamo.symbolic_convert import TensorifyState
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/symbolic_convert.py", line 53, in <module>
+    from torch._dynamo.exc import ObservedException, TensorifyScalarRestartAnalysis
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/exc.py", line 45, in <module>
+    from .utils import counters
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/_dynamo/utils.py", line 67, in <module>
+    import torch.fx.experimental.symbolic_shapes
+  File "/home/lmh/.local/lib/python3.10/site-packages/torch/fx/experimental/symbolic_shapes.py", line 3, in <module>
+    import sympy
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/__init__.py", line 77, in <module>
+    from .polys import (Poly, PurePoly, poly_from_expr, parallel_poly_from_expr,
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/polys/__init__.py", line 79, in <module>
+    from .polyfuncs import (symmetrize, horner, interpolate,
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/polys/polyfuncs.py", line 10, in <module>
+    from sympy.polys.specialpolys import (
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/polys/specialpolys.py", line 298, in <module>
+    from sympy.polys.rings import ring
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/polys/rings.py", line 31, in <module>
+    from sympy.printing.defaults import DefaultPrinting
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/__init__.py", line 3, in <module>
+    from .pretty import pager_print, pretty, pretty_print, pprint, pprint_use_unicode, pprint_try_use_unicode
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/__init__.py", line 3, in <module>
+    from .pretty import (pretty, pretty_print, pprint, pprint_use_unicode,
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/pretty.py", line 20, in <module>
+    from sympy.printing.pretty.stringpict import prettyForm, stringPict
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/stringpict.py", line 17, in <module>
+    from .pretty_symbology import hobj, vobj, xsym, xobj, pretty_use_unicode, line_width, center
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/pretty_symbology.py", line 108, in <module>
+    greek_unicode = {L: g(L) for L in greek_letters}
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/pretty_symbology.py", line 108, in <dictcomp>
+    greek_unicode = {L: g(L) for L in greek_letters}
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/pretty_symbology.py", line 100, in <lambda>
+    g = lambda l: U('GREEK SMALL LETTER %s' % l.upper())
+  File "/home/lmh/.local/lib/python3.10/site-packages/sympy/printing/pretty/pretty_symbology.py", line 17, in U
+    return unicodedata.lookup(name)
+KeyboardInterrupt

@@ -1,0 +1,47 @@
+defaults:
+  - exp_kitti_360
+  - _self_
+
+# Render-focused short run (distill SSCHead via rendering losses).
+# Goal: make rendering losses dominate early without overfitting the VGGT depth-bin distribution.
+
+name: "kitti_360_render_focus"
+
+# Short run for debugging/trends
+num_epochs: 999
+stop_iteration: 2000
+
+# Keep validation/ckpt off for speed; visualization stays on.
+validate_every: 999999
+checkpoint_every: 500
+run_validation_on_completed: false
+
+# Important: interpret `visualize_every` as iterations (not epochs)
+vis_use_iters: true
+
+# Log visualizations frequently to inspect: rendered_depth vs scaled_DA3 vs rendered_semantics
+visualize_every: 50
+
+# Safer single-sample batches for stability / memory
+batch_size: 1
+
+model_conf:
+  # Ensure SSCHead path is active
+  use_ssc_head: true
+  # Speed: render one view per step
+  n_frames_render: 1
+  # Modest ray batch to keep iteration time reasonable
+  ray_batch_size: 1024
+
+loss:
+  # Flip the weights: remove direct depth-bin supervision
+  lambda_depth_supervision: 0.0
+  # Also disable expected-depth regression to avoid redundant DA3-fitting
+  lambda_depth_l1: 0.0
+
+  # Main sculpting signals
+  lambda_render_depth: 0.3
+  lambda_render_semantic: 0.1
+
+  # Keep gamma regularization (already implemented in loss.py)
+  lambda_depth_scale_reg: 0.01

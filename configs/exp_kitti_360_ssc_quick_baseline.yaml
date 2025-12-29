@@ -1,0 +1,46 @@
+defaults:
+  - exp_kitti_360
+  - _self_
+
+# Quick-turn experiment: generate checkpoints fast and evaluate on SSCBench.
+name: "kitti_360_ssc_quick_baseline"
+
+# Keep it iteration-driven and short.
+num_epochs: 999
+stop_iteration: 1000
+
+# Speed / memory.
+batch_size: 1
+
+# Keep eval/ckpt/vis lightweight.
+validate_every: 999999
+run_validation_on_completed: false
+checkpoint_every: 500
+
+vis_use_iters: true
+visualize_every: 500
+
+model_conf:
+  # Enable explicit SSC head (3D U-Net)
+  use_ssc_head: true
+
+  # Render one view per iteration to keep cost down.
+  n_frames_render: 1
+
+  # Conservative ray batch size.
+  ray_batch_size: 1024
+
+loss:
+  # No LiDAR-supervision in this loop.
+  lambda_depth_supervision: 0.0
+  lambda_depth_l1: 0.0
+
+  # Avoid using any GT segmentation loss; rely on render_semantic distillation.
+  lambda_segmentation: 0.0
+
+  # Main sculpting signals.
+  lambda_render_depth: 0.3
+  lambda_render_semantic: 0.1
+
+  # Keep gamma near 1.0 but allow adaptation.
+  lambda_depth_scale_reg: 0.01

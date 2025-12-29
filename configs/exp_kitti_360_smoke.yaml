@@ -1,0 +1,38 @@
+defaults:
+    - exp_kitti_360
+    - _self_
+
+# Fast training smoke test: run a single iteration and exit without running
+# the always-on final validation/visualization.
+
+name: "kitti_360_smoke"
+
+loss_during_validation: true
+
+batch_size: 1
+num_workers: 0
+num_epochs: 999
+stop_iteration: 1
+
+# Disable end-of-run validation/visualization (trainer adds COMPLETED handlers by default)
+run_validation_on_completed: false
+run_visualization_on_completed: false
+
+# Make periodic eval/vis/checkpoint effectively disabled
+validate_every: 999999
+visualize_every: 1
+checkpoint_every: 999999
+
+data:
+    data_fc: 1
+    color_aug: false
+
+model_conf:
+    n_frames_render: 1
+    ray_batch_size: 512
+    use_ssc_head: true
+loss:
+    lambda_segmentation: 0.02
+    lambda_depth_supervision: 0.1
+    lambda_render_depth: 0.05
+    lambda_render_semantic: 0.02
