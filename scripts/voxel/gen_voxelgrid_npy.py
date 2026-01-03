@@ -77,7 +77,7 @@ classes_to_colors = torch.tensor(
     ]
 )
 
-with open("/home/lmh/vggt_lss_s4c_DA3/scripts/benchmarks/sscbench/label_maps.yaml", "r") as f:
+with open("/home/lmh/vggt_lss_s4c_DA3_v3/scripts/benchmarks/sscbench/label_maps.yaml", "r") as f:
     label_maps = yaml.safe_load(f)
 
 device = "cpu"

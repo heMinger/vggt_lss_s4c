@@ -1,0 +1,9 @@
+- resume_from=out/kitti_360/kitti_360_backend-None-1_20251231-095343/training_checkpoint_29000.pt
+- use_backbone=false
+- +model_conf.fixed_depth_scale=1.0
+- loss.lambda_segmentation=0.2
+- loss.lambda_render_semantic=0.0
+- loss.lambda_entropy=0.005
+- stop_iteration=31000
+- name=kitti_360_seg02_rsem0
+- output_path=out/kitti_360/ablate_seg02_rsem0

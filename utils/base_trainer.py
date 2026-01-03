@@ -1,6 +1,8 @@
 import json
 import math
 import os
+import shlex
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -116,6 +118,35 @@ def base_training(local_rank, config, get_dataflow, initialize, get_metrics, vis
             if not cand.exists():
                 return cand
         raise RuntimeError(f"Unable to find a free filename for: {path.as_posix()}")
+
+    if rank == 0:
+        # Persist the exact launch command and the resolved config next to checkpoints.
+        # Hydra writes into its own run dir, but we also keep a copy in the
+        # checkpoint/output folder for portability when moving or syncing runs.
+        out_dir = Path(config["output_path"])
+
+        def _shlex_join(argv: list[str]) -> str:
+            if hasattr(shlex, "join"):
+                return shlex.join(argv)
+            return " ".join(shlex.quote(a) for a in argv)
+
+        try:
+            cmd = _shlex_join(sys.argv)
+        except Exception:
+            cmd = " ".join(map(str, sys.argv))
+
+        cmd_fp = _unique_path(out_dir / "run_command.txt")
+        cmd_fp.write_text(cmd + "\n", encoding="utf-8")
+
+        argv_fp = _unique_path(out_dir / "run_argv.json")
+        argv_fp.write_text(json.dumps({"argv": sys.argv}, indent=2), encoding="utf-8")
+
+        cfg_container = OmegaConf.to_container(config, resolve=True)
+        cfg_json_fp = _unique_path(out_dir / "run_config_resolved.json")
+        cfg_json_fp.write_text(json.dumps(cfg_container, indent=2), encoding="utf-8")
+
+        cfg_yaml_fp = _unique_path(out_dir / "run_config_resolved.yaml")
+        cfg_yaml_fp.write_text(OmegaConf.to_yaml(config, resolve=True), encoding="utf-8")
 
     eval_use_iters = config.get("eval_use_iters", False)
     vis_use_iters = config.get("vis_use_iters", False)

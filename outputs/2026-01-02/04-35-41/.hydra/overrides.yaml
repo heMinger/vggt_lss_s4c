@@ -1,0 +1,2 @@
+- resume_from=out/kitti_360/kitti_360_backend-None-1_20251231-204856/training_checkpoint_61000.ptq
+- use_backbone=false

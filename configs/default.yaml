@@ -20,6 +20,17 @@ log_tb_vis_every_iters: 1
 checkpoint_every: 500
 resume_from: null
 
+# Optional: fix the learnable DA3 depth scale (gamma) to a constant.
+# When set (e.g., 1.0), the model will use this scale and freeze the learnable parameter.
+# Place under model_conf in your experiment config:
+#   model_conf:
+#     fixed_depth_scale: 1.0
+# Optional: clamp bounds for depth_scale (gamma).
+# Defaults:
+#   model_conf.depth_scale_min: 0.5
+#   model_conf.depth_scale_max: 2.0
+# Default: null (learned).
+
 # Optional: load ONLY model weights from a checkpoint (no trainer/optimizer state).
 # Useful for evaluation sweeps (e.g., sweeping lss_mask_inbounds_tau) where you don't want
 # checkpoint iteration counters to affect stop_iteration.

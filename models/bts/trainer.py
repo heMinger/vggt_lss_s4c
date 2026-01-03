@@ -60,7 +60,7 @@ class BTSWrapper(nn.Module):
 
         # Optional depth scaling used for depth *metrics* (not training loss).
         # Useful to avoid degenerate a1/a2/a3 when depth has global scale ambiguity.
-        # Supported: None | "median" | "l2".
+        # Supported: None | "median" | "l2" | "learned".
         self.depth_scaling = config.get("depth_scaling", None)
         self._printed_depth_scaling = False
 
@@ -443,14 +443,22 @@ class BTSWrapper(nn.Module):
 
         segs_gt = torch.stack(segs_gt_list, dim=1)
 
+        # Most semantic segmentation labelers (KITTI-360 trainId, panoptic-deeplab) use 255 as ignore/void.
+        # Metrics should exclude these pixels; otherwise seg_acc can look artificially near-random.
+        ignore_label = 255
+
         # Match S4C behavior when possible: use rendered segmentation (volumetric) for metrics.
         # If eval/vis renders only 1 view (memory-saving), fall back to per-view 2D seg_pred.
         segs_pred = None
         segmentation_list = data.get("segmentation", None)
+        num_classes = None
         if isinstance(segmentation_list, (list, tuple)) and len(segmentation_list) > 0:
             segs_pred_proba = segmentation_list[0].get("segs", None)
             if isinstance(segs_pred_proba, torch.Tensor):
                 try:
+                    # Expected shape after reconstruct: (B, V, H, W, C)
+                    if segs_pred_proba.ndim == 5:
+                        num_classes = int(segs_pred_proba.shape[-1])
                     segs_pred_render = torch.argmax(segs_pred_proba, dim=-1)
                     if segs_pred_render.ndim == 4:
                         segs_pred = segs_pred_render
@@ -459,6 +467,7 @@ class BTSWrapper(nn.Module):
 
         seg_pred = data.get("seg_pred", None)
         if isinstance(seg_pred, torch.Tensor) and seg_pred.ndim == 5:
+            num_classes = int(seg_pred.shape[2])
             segs_pred_2d = torch.argmax(seg_pred, dim=2)  # (B, V, H, W)
             if segs_pred is None or (segs_pred.ndim == 4 and segs_pred.shape[1] < segs_gt.shape[1]):
                 segs_pred = segs_pred_2d
@@ -485,8 +494,23 @@ class BTSWrapper(nn.Module):
             segs_pred = segs_pred[:, :v_min]
             segs_gt = segs_gt[:, :v_min]
 
+        # Compute masked accuracy (ignore void/unlabeled pixels and any out-of-range labels).
+        if num_classes is None:
+            # Fallback: infer from prediction values.
+            try:
+                num_classes = int(segs_pred.max().detach().item()) + 1
+            except Exception:
+                num_classes = None
+
+        valid = (segs_gt != ignore_label)
+        if num_classes is not None:
+            valid = valid & (segs_gt >= 0) & (segs_gt < num_classes)
+
         # standard accuracy
-        acc = segs_pred.eq(segs_gt).float().mean()
+        if valid.any():
+            acc = segs_pred.eq(segs_gt)[valid].float().mean()
+        else:
+            acc = torch.tensor(0.0, device=segs_pred.device)
 
         # front and side separation
         # Notes:
@@ -502,17 +526,38 @@ class BTSWrapper(nn.Module):
         else:
             front_n = min(4, n_segs)
 
-        acc_front = segs_pred[:, :front_n].eq(segs_gt[:, :front_n]).float().mean()
+        valid_front = valid[:, :front_n]
+        if valid_front.any():
+            acc_front = segs_pred[:, :front_n].eq(segs_gt[:, :front_n])[valid_front].float().mean()
+        else:
+            acc_front = torch.tensor(0.0, device=segs_pred.device)
 
         if n_segs > front_n:
-            acc_side = segs_pred[:, front_n:].eq(segs_gt[:, front_n:]).float().mean()
+            valid_side = valid[:, front_n:]
+            if valid_side.any():
+                acc_side = segs_pred[:, front_n:].eq(segs_gt[:, front_n:])[valid_side].float().mean()
+            else:
+                acc_side = torch.tensor(0.0, device=segs_pred.device)
         else:
             acc_side = torch.tensor(0.0, device=segs_pred.device)
 
         # denoising metrics (only if KITTI-360 GT is present)
         if segs_kitti_gt is not None and n_kitti > 0:
-            acc_kitti_vs_gt = segs_kitti_gt.eq(segs_gt[:, :n_kitti]).float().mean()
-            acc_kitti_vs_pred = segs_kitti_gt.eq(segs_pred[:, :n_kitti]).float().mean()
+            valid_kitti = (segs_kitti_gt != ignore_label)
+            if num_classes is not None:
+                valid_kitti = valid_kitti & (segs_kitti_gt >= 0) & (segs_kitti_gt < num_classes)
+
+            valid_kitti_vs_gt = valid_kitti & (segs_gt[:, :n_kitti] != ignore_label)
+            if valid_kitti_vs_gt.any():
+                acc_kitti_vs_gt = segs_kitti_gt.eq(segs_gt[:, :n_kitti])[valid_kitti_vs_gt].float().mean()
+            else:
+                acc_kitti_vs_gt = torch.tensor(0.0, device=segs_pred.device)
+
+            valid_kitti_vs_pred = valid_kitti
+            if valid_kitti_vs_pred.any():
+                acc_kitti_vs_pred = segs_kitti_gt.eq(segs_pred[:, :n_kitti])[valid_kitti_vs_pred].float().mean()
+            else:
+                acc_kitti_vs_pred = torch.tensor(0.0, device=segs_pred.device)
         else:
             acc_kitti_vs_gt = torch.tensor(0.0, device=segs_pred.device)
             acc_kitti_vs_pred = torch.tensor(0.0, device=segs_pred.device)
@@ -597,6 +642,7 @@ class BTSWrapper(nn.Module):
 
         # Optional scale alignment for metrics (same spirit as models/bts/evaluator.py).
         scaling_value = None
+        depth_gt_scaled = depth_gt
         if self.depth_scaling in ("median", "l2", "learned"):
             mask_scale = depth_gt > 0
             if mask_scale.any():
@@ -606,7 +652,8 @@ class BTSWrapper(nn.Module):
                     ds = data.get("depth_scale", None)
                     if ds is not None and torch.isfinite(ds).all():
                         scaling_value = ds.detach()
-                        depth_pred_scaled_raw = depth_pred_raw * ds
+                        depth_gt_scaled = depth_gt * ds
+                        depth_pred_scaled_raw = depth_pred_raw
                 elif self.depth_scaling == "median":
                     denom = torch.median(depth_pred_raw[mask_scale])
                     if torch.isfinite(denom) and denom.abs() > 0:
@@ -659,7 +706,8 @@ class BTSWrapper(nn.Module):
         # Scaled metrics (if scaling is disabled/unavailable, equals absolute metrics)
         depth_pred_scaled = torch.clamp(depth_pred_scaled_raw, 1e-3, 80)
         depth_pred_scaled_flat = depth_pred_scaled[mask]
-        m_scaled = _compute(depth_gt_flat, depth_pred_scaled_flat)
+        depth_gt_scaled_flat = depth_gt_scaled[mask]
+        m_scaled = _compute(depth_gt_scaled_flat, depth_pred_scaled_flat)
 
         # Legacy keys: scaled if configured and available, else absolute.
         # Include "learned" so metrics (a1/a2/a3) match evaluator.py and exp configs.

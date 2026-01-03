@@ -131,6 +131,8 @@ class Kitti360Dataset(Dataset):
         self.load_kitti_360_segmentation_gt = load_kitti_360_segmentation_gt
         self.constrain_to_datapoints = constrain_to_datapoints
 
+        self._segmentation_mode_norm = (self.segmentation_mode or "").lower()
+
         if isinstance(self.fisheye_rotation, float) or isinstance(self.fisheye_rotation, int):
             self.fisheye_rotation = (0, self.fisheye_rotation)
         self.fisheye_rotation = tuple(self.fisheye_rotation)
@@ -175,7 +177,7 @@ class Kitti360Dataset(Dataset):
         if self.return_3d_bboxes:
             self._3d_bboxes = self._load_3d_bboxes(Path(data_path) / "data_3d_bboxes" / "train_full", self._sequences)
 
-        if self.segmentation_mode == 'KITTI-360' or self.load_kitti_360_segmentation_gt:
+        if self._segmentation_mode_norm in ("kitti-360", "kitti_360", "kitti360") or self.load_kitti_360_segmentation_gt:
             # Segmentations are only provided for the left camera
             self._datapoints = [dp for dp in self._datapoints if not dp[2]]
 
@@ -848,11 +850,16 @@ class Kitti360Dataset(Dataset):
 
         # Logic for filtering datapoints can now be found in the init
         segs = []
-        if self.segmentation_mode == 'KITTI-360':
+        mode = self._segmentation_mode_norm
+        if mode in ("kitti-360", "kitti_360", "kitti360"):
             segs_raw = [self.load_segmentation(sequence, id) for id in img_ids]
             segs = [self.replace_values(seg, id2TrainId) for seg in segs_raw]
 
-        elif self.segmentation_mode == 'panoptic_deeplab':
+        elif mode in ("panoptic_deeplab", "mask2former", "m2f"):
+            if not self.data_segmentation_path:
+                raise ValueError(
+                    "segmentation_mode requires `data_segmentation_path` to be set (root containing <seq>/image_00/... PNG labels)."
+                )
             segs = self.load_segmentation_images(sequence, img_ids, load_left, load_right, img_ids_fish=img_ids_fish)
 
         # Load the kitti-360 gt

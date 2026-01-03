@@ -1,0 +1,8 @@
+- resume_from=out/kitti_360/kitti_360_repair_27k_backend-None-1_20260103-044657/training_checkpoint_33000.pt
+- use_backbone=false
+- +model_conf.fixed_depth_scale=1.0
+- loss.lambda_segmentation=0.05
+- loss.lambda_render_semantic=0.0
+- loss.lambda_entropy=0.005
+- loss.lambda_depth_l1=1.0
+- name=kitti_360_repair_33k

@@ -129,27 +129,44 @@ logging.basicConfig(level=logging.INFO)
 
 
 def _set_reproducible(seed: int, deterministic: bool) -> None:
-        """Best-effort reproducibility for evaluation.
+    """Best-effort reproducibility for evaluation.
 
-        Notes:
-        - Some CUDA ops can still be non-deterministic depending on the PyTorch build,
-            GPU, and the kernels used in the model.
-        - For stricter determinism you may also need env vars like
-            `CUBLAS_WORKSPACE_CONFIG` set *before* importing torch.
-        """
-        random.seed(seed)
-        np.random.seed(seed)
-        torch.manual_seed(seed)
-        if torch.cuda.is_available():
-                torch.cuda.manual_seed_all(seed)
+    Notes:
+    - Some CUDA ops can still be non-deterministic depending on the PyTorch build,
+      GPU, and the kernels used in the model.
+    - For stricter determinism you may also need env vars like
+      `CUBLAS_WORKSPACE_CONFIG` set *before* importing torch.
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
-        if deterministic and torch.cuda.is_available():
-                # cuDNN benchmark can introduce run-to-run variability.
-                torch.backends.cudnn.benchmark = False
-                torch.backends.cudnn.deterministic = True
-                # TF32 can change numerics in matmul/conv and affect thresholded metrics.
-                torch.backends.cuda.matmul.allow_tf32 = False
-                torch.backends.cudnn.allow_tf32 = False
+    if deterministic and torch.cuda.is_available():
+        # cuDNN benchmark can introduce run-to-run variability.
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+        # TF32 can change numerics in matmul/conv and affect thresholded metrics.
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+
+        # Ask PyTorch to use deterministic algorithms where possible.
+        # Keep this warn-only to avoid hard failures on unsupported ops.
+        try:
+            torch.use_deterministic_algorithms(True, warn_only=True)
+        except TypeError:
+            # Older PyTorch versions may not support warn_only.
+            torch.use_deterministic_algorithms(True)
+
+        # Transformers / SDPA may pick flash or mem-efficient kernels that can be
+        # non-deterministic. Prefer the math backend for reproducible eval.
+        try:
+            torch.backends.cuda.enable_flash_sdp(False)
+            torch.backends.cuda.enable_mem_efficient_sdp(False)
+            torch.backends.cuda.enable_math_sdp(True)
+        except Exception:
+            pass
 
 
 def _select_checkpoint(cp_path: Path) -> Path:

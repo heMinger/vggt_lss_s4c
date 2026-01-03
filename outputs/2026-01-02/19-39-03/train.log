@@ -1,0 +1,12 @@
+[2026-01-02 19:39:04,672][dinov2][INFO] - using MLP layer as FFN
+[2026-01-02 19:39:59,558][numexpr.utils][INFO] - Note: NumExpr detected 32 cores but "NUMEXPR_MAX_THREADS" not set, so enforcing safe limit of 16.
+[2026-01-02 19:39:59,558][numexpr.utils][INFO] - NumExpr defaulting to 16 threads.
+[2026-01-02 19:51:23,227][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2026-01-02 19:51:29,897][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:06.609
+[2026-01-02 19:51:29,897][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:06.670
+[2026-01-02 20:03:26,707][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2026-01-02 20:09:28,295][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:06:01.512
+[2026-01-02 20:09:28,295][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:06:01.579
+[2026-01-02 20:09:28,326][ignite.engine.engine.Engine][INFO] - Engine run starting with max_epochs=1.
+[2026-01-02 20:09:33,062][ignite.engine.engine.Engine][INFO] - Epoch[1] Complete. Time taken: 00:00:04.677
+[2026-01-02 20:09:33,062][ignite.engine.engine.Engine][INFO] - Engine run finished. Time taken: 00:00:04.735

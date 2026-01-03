@@ -15,11 +15,16 @@ num_epochs: 60
 # batch_size: 1
 batch_size: 2
 
+# Training schedule overrides (override defaults from configs/default.yaml)
+num_steps: 200000
+decay_steps: 50000
+decay_rate: 0.5
+
 use_backbone: true
 
 # set the segmentation_mode on this level; it is automatically copied down
 # segmentation_mode: "KITTI-360"
-segmentation_mode: 'panoptic_deeplab'
+segmentation_mode: 'mask2former'
 
 save_best:
     metric: abs_rel
@@ -103,7 +108,7 @@ model_conf:
 
     sample_mode: patch
     patch_size: 8
-    ray_batch_size: 4096
+    ray_batch_size: 1024
 
     flip_augmentation: true
 
@@ -113,21 +118,35 @@ model_conf:
 loss:
     criterion: "l1+ssim"
     invalid_policy: weight_guided
-    lambda_edge_aware_smoothness: 0.001
-    lambda_segmentation: 0.1
+    # Photometric (RGB reconstruction) weight.
+    # Note: when renderer.n_fine=0, only lambda_coarse is used.
+    lambda_coarse: 0.1
+    lambda_fine: 0.1
+    # Edge-aware smoothness regularization (disabled by default)
+    lambda_edge_aware_smoothness: 0.0
+    # 2D segmentation (weighted) supervision
+    lambda_segmentation: 0.5
     # Supervise VGGT depth-bin distribution using projected LiDAR depth (sparse).
     # Set to 0 to disable.
-    lambda_depth_supervision: 0.1
+    # lambda_depth_supervision: 0.0
+    # 26.1.2
+    lambda_depth_supervision: 0.0
     # Differentiable depth regression on expected depth (recommended for learnable depth scale).
     lambda_depth_l1: 1.0
     # Regularize learnable depth scale towards 1.0 to avoid collapse.
-    lambda_depth_scale_reg: 0.01
+    lambda_depth_scale_reg: 0.001
     # Unsupervised rendering losses to sculpt SSCHead.
-    lambda_render_depth: 0.5
+    lambda_render_depth: 1.0
+    # lambda_render_semantic: 0.0
+    # 26.1.2
     lambda_render_semantic: 0.5
     ## 2025.12.28 0:44
     # lambda_render_depth: 0.05
     # lambda_render_semantic: 0.02
+    # Ray-entropy regularization (encourages sharper distributions along rays)
+    # lambda_entropy: 0.001
+    # 26.1.2
+    lambda_entropy: 0.005
     lambda_density_entropy: 0
 #    segmentation_class_weights: # assuming cityscapes labels
 #        0: 1 # 'road'
@@ -185,4 +204,4 @@ renderer:
     white_bkgd : false
     lindisp: true
     hard_alpha_cap: true
-    eval_batch_size: 200000
+    eval_batch_size: 50000

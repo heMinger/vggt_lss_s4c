@@ -24,7 +24,31 @@ class BTSNet(torch.nn.Module):
         self.vggt = VGGT.from_pretrained("/home/lmh/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/fake-commit")
 
         # Learnable global depth scale to reconcile DA3 pseudo depth with metric camera poses.
+        # Can be overridden by a fixed value via conf["fixed_depth_scale"].
         self.depth_scale_gamma = nn.Parameter(torch.tensor(1.0))
+
+        # Clamp bounds for depth scale (gamma). Defaults are conservative.
+        self.depth_scale_min = float(conf.get("depth_scale_min", 0.5) or 0.5)
+        self.depth_scale_max = float(conf.get("depth_scale_max", 2.0) or 2.0)
+        if not (self.depth_scale_min < self.depth_scale_max):
+            raise ValueError(
+                f"depth_scale_min must be < depth_scale_max, got {self.depth_scale_min} and {self.depth_scale_max}"
+            )
+
+        # Fixed depth scale is checkpoint-compatible:
+        # - always register buffers so old/new checkpoints can be loaded
+        # - if configured via Hydra, config wins over checkpoint values
+        self.register_buffer("fixed_depth_scale", torch.tensor(1.0), persistent=True)
+        self.register_buffer("fixed_depth_scale_enabled", torch.tensor(False), persistent=True)
+
+        fixed_depth_scale = conf.get("fixed_depth_scale", None)
+        self._fixed_depth_scale_forced_by_config = fixed_depth_scale is not None
+        self._fixed_depth_scale_config_value = float(fixed_depth_scale) if fixed_depth_scale is not None else None
+        if fixed_depth_scale is not None:
+            self.fixed_depth_scale.copy_(torch.tensor(float(fixed_depth_scale)))
+            self.fixed_depth_scale_enabled.copy_(torch.tensor(True))
+
+        self._apply_fixed_depth_scale_settings(remind=True)
 
         self.d_min = conf.get("z_near")
         self.d_max = conf.get("z_far")
@@ -124,6 +148,79 @@ class BTSNet(torch.nn.Module):
         self.sigma_logits_3d = None
         self.sem_logits_3d = None
 
+    def _apply_fixed_depth_scale_settings(self, remind: bool = False) -> None:
+        """Apply enable/disable state to depth_scale_gamma (freeze/copy) and optionally print a reminder."""
+        enabled = bool(self.fixed_depth_scale_enabled.item())
+        if enabled:
+            with torch.no_grad():
+                self.depth_scale_gamma.copy_(self.fixed_depth_scale)
+            self.depth_scale_gamma.requires_grad_(False)
+        else:
+            self.depth_scale_gamma.requires_grad_(True)
+
+        if not remind:
+            return
+
+        try:
+            import ignite.distributed as idist  # local import to avoid hard dependency at module import time
+            _rank = int(idist.get_rank())
+        except Exception:
+            _rank = 0
+        if _rank != 0:
+            return
+
+        if enabled:
+            v = float(self.fixed_depth_scale.item())
+            print(
+                f"[fixed_depth_scale] Using fixed depth scale={v}. "
+                f"This bypasses clamping (depth_scale_min={self.depth_scale_min}, depth_scale_max={self.depth_scale_max}) "
+                f"and freezes depth_scale_gamma."
+            )
+            if v < self.depth_scale_min or v > self.depth_scale_max:
+                print(
+                    "[fixed_depth_scale] NOTE: fixed_depth_scale is outside depth_scale_min/max; "
+                    "still using the exact fixed value (no clamp)."
+                )
+
+    def _load_from_state_dict(
+        self,
+        state_dict,
+        prefix,
+        local_metadata,
+        strict,
+        missing_keys,
+        unexpected_keys,
+        error_msgs,
+    ):
+        super()._load_from_state_dict(
+            state_dict,
+            prefix,
+            local_metadata,
+            strict,
+            missing_keys,
+            unexpected_keys,
+            error_msgs,
+        )
+
+        # Backward/forward compatibility:
+        # - Older checkpoints won't have these buffers (avoid missing key failure)
+        # - Some checkpoints/configs may not use fixed scale (avoid unexpected key failure)
+        for k in ("fixed_depth_scale", "fixed_depth_scale_enabled"):
+            key = prefix + k
+            if key in missing_keys:
+                missing_keys.remove(key)
+            if key in unexpected_keys:
+                unexpected_keys.remove(key)
+
+        # If user explicitly set fixed_depth_scale in config, keep it (config wins over checkpoint).
+        if getattr(self, "_fixed_depth_scale_forced_by_config", False):
+            v = float(getattr(self, "_fixed_depth_scale_config_value", 1.0))
+            self.fixed_depth_scale.copy_(torch.tensor(v, device=self.fixed_depth_scale.device))
+            self.fixed_depth_scale_enabled.copy_(torch.tensor(True, device=self.fixed_depth_scale_enabled.device))
+
+        # Apply freeze/copy semantics after loading.
+        self._apply_fixed_depth_scale_settings(remind=False)
+
     def set_scale(self, scale):
         self._scale = scale
 
@@ -187,8 +284,15 @@ class BTSNet(torch.nn.Module):
         # 1
         # c_l = self.encoder.latent_size
 
-        # Expose clamped learnable depth scale to downstream losses (keeps gradients).
-        data["depth_scale"] = torch.clamp(self.depth_scale_gamma, 0.5, 2.0)
+        # Expose depth scale to downstream losses.
+        # If fixed_depth_scale is configured, this becomes a constant (no gradients).
+        data["depth_scale_min"] = self.depth_scale_min
+        data["depth_scale_max"] = self.depth_scale_max
+        if bool(getattr(self, "fixed_depth_scale_enabled", torch.tensor(False)).item()):
+            # User request: fixed depth scale should be exact (no clamping).
+            data["depth_scale"] = self.fixed_depth_scale.to(device=poses_w2c.device)
+        else:
+            data["depth_scale"] = torch.clamp(self.depth_scale_gamma, self.depth_scale_min, self.depth_scale_max)
 
         if self.flip_augmentation and self.training:
             do_flip = (torch.rand(1) > .5).item()
@@ -818,11 +922,8 @@ class BTSNet(torch.nn.Module):
             if self.grid_c_combine is not None:
                 nv = len(self.grid_c_combine)
 
-            if self.sigma_logits_3d is None or self.sem_logits_3d is None:
-                raise RuntimeError("SSCHead outputs are missing. Set model_conf.use_ssc_head=true.")
-
             # (B, C, X, Y, Z) -> (B, C, Z, Y, X)
-            B, _, X, Y, Z = self.feature_3d.shape
+            B, C_raw, X, Y, Z = self.feature_3d.shape
             x_min, x_max, y_min, y_max, z_min, z_max = self.grid_config['xbound'][0], self.grid_config['xbound'][1], \
                                                         self.grid_config['ybound'][0], self.grid_config['ybound'][1], \
                                                         self.grid_config['zbound'][0], self.grid_config['zbound'][1], \
@@ -844,17 +945,52 @@ class BTSNet(torch.nn.Module):
             
             grid = grid.view(B, 1, 1, -1, 3)
 
-            # Sigma + semantics from SSCHead volumes
-            volume_sigma = self.sigma_logits_3d.permute(0, 1, 4, 3, 2)
-            sampled_sigma_logits = F.grid_sample(volume_sigma, grid, align_corners=True, padding_mode='zeros')
-            sampled_sigma_logits = sampled_sigma_logits.view(B, 1, -1).permute(0, 2, 1)
-            sigma = F.softplus(sampled_sigma_logits)
+            # Semantic + density source:
+            # - If SSCHead is enabled and available: sample (sigma, sem) from SSC volumes.
+            # - Otherwise (v2-style): recover (sigma, seg) directly from the LSS voxel grid channels
+            #   when using legacy context that stores [rgb*sigma, seg*sigma, sigma].
+            use_ssc = bool(getattr(self, "use_ssc_head", False)) and (self.sigma_logits_3d is not None) and (self.sem_logits_3d is not None)
+            if use_ssc:
+                volume_sigma = self.sigma_logits_3d.permute(0, 1, 4, 3, 2)
+                sampled_sigma_logits = F.grid_sample(volume_sigma, grid, align_corners=True, padding_mode='zeros')
+                sampled_sigma_logits = sampled_sigma_logits.view(B, 1, -1).permute(0, 2, 1)
+                sigma = F.softplus(sampled_sigma_logits)
 
-            volume_sem = self.sem_logits_3d.permute(0, 1, 4, 3, 2)
-            c_sem = volume_sem.shape[1]
-            sampled_sem_logits = F.grid_sample(volume_sem, grid, align_corners=True, padding_mode='zeros')
-            sampled_sem_logits = sampled_sem_logits.view(B, c_sem, -1).permute(0, 2, 1)
-            segs = F.softmax(sampled_sem_logits, dim=2)
+                volume_sem = self.sem_logits_3d.permute(0, 1, 4, 3, 2)
+                c_sem = volume_sem.shape[1]
+                sampled_sem_logits = F.grid_sample(volume_sem, grid, align_corners=True, padding_mode='zeros')
+                sampled_sem_logits = sampled_sem_logits.view(B, c_sem, -1).permute(0, 2, 1)
+                segs = F.softmax(sampled_sem_logits, dim=2)
+            else:
+                # Fallback path requires feature_3d channels to be [rgb*sigma, seg*sigma, sigma].
+                # If you want this behavior, set:
+                #   model_conf.lss_context_mode=legacy_rgb_seg (or rgb_seg_sigma)
+                #   model_conf.use_ssc_head=false
+                volume_feat_raw = self.feature_3d.permute(0, 1, 4, 3, 2)
+                sampled_raw = F.grid_sample(volume_feat_raw, grid, align_corners=True, padding_mode='zeros')
+                sampled_raw = sampled_raw.view(B, C_raw, -1).permute(0, 2, 1)
+                eps = 1e-6
+                raw_density = sampled_raw[..., -1:]
+                denom = raw_density + eps
+
+                # Determine semantic channel count from the stored 2D head if available.
+                seg_pred = getattr(self, "seg_pred", None)
+                num_classes = int(seg_pred.shape[2]) if isinstance(seg_pred, torch.Tensor) and seg_pred.ndim == 5 else None
+
+                if num_classes is None:
+                    # Best-effort: assume [rgb*sigma (3), seg*sigma (C), sigma (1)]
+                    num_classes = max(int(C_raw) - 4, 0)
+
+                expected = 3 + num_classes + 1
+                if int(C_raw) < expected or num_classes <= 0:
+                    raise RuntimeError(
+                        "SSCHead outputs are missing/disabled, but voxel features do not contain [rgb*sigma, seg*sigma, sigma] channels. "
+                        "Enable SSCHead (model_conf.use_ssc_head=true) or use legacy LSS context (model_conf.lss_context_mode=legacy_rgb_seg)."
+                    )
+
+                raw_segs = sampled_raw[..., 3:3 + num_classes] / denom
+                segs = torch.clamp(raw_segs, 0.0, 1.0)
+                sigma = F.softplus(raw_density)
             
             """
             检查采样点是否在 Volume 定义的物理边界内。

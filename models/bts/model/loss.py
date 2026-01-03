@@ -56,6 +56,11 @@ class ReconstructionLoss:
         self.invalid_policy = config.get("invalid_policy", "strict")
         assert self.invalid_policy in ["strict", "weight_guided", "weight_guided_diverse", None, "none"]
         self.ignore_invalid = self.invalid_policy is not None and self.invalid_policy != "none"
+
+        # Depth GT validity thresholds (in meters). Used for DA3/LiDAR supervision.
+        # Keep conservative defaults: ignore zeros/near-zeros and cap beyond evaluation range.
+        self.depth_gt_min = float(config.get("depth_gt_min", 0.1) or 0.1)
+        self.depth_gt_max = float(config.get("depth_gt_max", 80.0) or 80.0)
         self.lambda_coarse = config.get("lambda_coarse", 1)
         self.lambda_fine = config.get("lambda_fine", 1)
         self.lambda_segmentation = config.get("lambda_segmentation", 1)
@@ -260,7 +265,13 @@ class ReconstructionLoss:
             else:
                 if not torch.is_tensor(depth_scale):
                     depth_scale = torch.as_tensor(depth_scale, device=invalid_fine.device, dtype=invalid_fine.dtype)
-                depth_scale = torch.clamp(depth_scale, 0.5, 2.0)
+                # Clamp only for learnable scale. Fixed scales should remain exact.
+                if bool(getattr(depth_scale, "requires_grad", False)):
+                    ds_min = float(data.get("depth_scale_min", 0.5) or 0.5)
+                    ds_max = float(data.get("depth_scale_max", 2.0) or 2.0)
+                    if not (ds_min < ds_max):
+                        ds_min, ds_max = 0.5, 2.0
+                    depth_scale = torch.clamp(depth_scale, ds_min, ds_max)
 
             loss_depth_reg = torch.tensor(0.0, device=invalid_fine.device)
             loss_alpha_reg = torch.tensor(0.0, device=invalid_fine.device)
@@ -414,7 +425,7 @@ class ReconstructionLoss:
                         eps = 1e-3
 
                         # Build a valid mask from GT depth and invalid rays (if available).
-                        valid = depth_gt_scaled > 0.1
+                        valid = (depth_gt_scaled > self.depth_gt_min) & (depth_gt_scaled <= self.depth_gt_max)
                         inv = invalid_fine if using_fine else invalid_coarse
                         if inv is not None:
                             # inv shapes:
@@ -556,7 +567,7 @@ class ReconstructionLoss:
                                 # arbitrary predictions in eval ranges (e.g., up to 80m).
                                 # Even if the model can only represent [d_min, d_max), we still want
                                 # the gradient to push predictions toward the nearest boundary bin.
-                                valid = depth > 0.1
+                                valid = (depth > self.depth_gt_min) & (depth <= self.depth_gt_max)
 
                                 if valid.any():
                                     eps = 1e-3
@@ -649,7 +660,13 @@ class ReconstructionLoss:
                     loss += loss_depth_smoothness_s * self.lambda_depth_smoothness
 
             # Regularize the learnable depth scale toward identity to prevent collapse.
-            if self.lambda_depth_scale_reg > 0 and torch.is_tensor(depth_scale):
+            # Only apply when depth_scale is trainable (requires_grad), so fixed scales
+            # don't add a useless constant term to the loss.
+            if (
+                self.lambda_depth_scale_reg > 0
+                and torch.is_tensor(depth_scale)
+                and bool(getattr(depth_scale, "requires_grad", False))
+            ):
                 loss = loss + self.lambda_depth_scale_reg * (depth_scale - 1.0).pow(2)
 
             loss = loss / n_scales

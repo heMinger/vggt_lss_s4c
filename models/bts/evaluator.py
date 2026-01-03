@@ -103,7 +103,7 @@ class BTSWrapper(nn.Module):
         if self.depth_scaling == "learned":
             ds = data.get("depth_scale", None)
             if ds is not None and torch.isfinite(ds).all():
-                depth_pred = depth_pred * ds
+                depth_gt = depth_gt * ds
         elif self.depth_scaling == "median":
             mask = depth_gt > 0
             scaling = torch.median(depth_gt[mask]) / torch.median(depth_pred[mask])

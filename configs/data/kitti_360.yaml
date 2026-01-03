@@ -1,6 +1,6 @@
 type: "KITTI_360"
 data_path: "/data/lmh_data/KITTI360"
-data_segmentation_path: "/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr"
+data_segmentation_path: "/data/lmh_data/KITTI360/mask2former_cityscapes_swinl_in21k_384_90k_ar_crop_192x640"
 pose_path: "/data/lmh_data/KITTI360/poses"
 split_path: "datasets/kitti_360/splits/sscbench"
 image_size: [ 192, 640 ]

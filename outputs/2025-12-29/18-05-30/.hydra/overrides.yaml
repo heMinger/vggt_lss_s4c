@@ -1,0 +1,8 @@
+- name=tmp_segacc_maskcheck
+- stop_iteration=1
+- visualize_every=1
+- validate_every=999999
+- checkpoint_every=999999
+- log_tb_vis_every_iters=-1
+- log_tb_train_every_iters=-1
+- log_tb_val_every_iters=-1
