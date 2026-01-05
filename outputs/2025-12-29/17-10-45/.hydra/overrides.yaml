@@ -1,3 +1,0 @@
-- model_conf.lss_context_mode=legacy_rgb_seg
-- loss.lambda_density_entropy=0.01
-- loss.lambda_render_depth=1.0

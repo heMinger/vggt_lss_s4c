@@ -1,3 +1,0 @@
-- use_backbone=false
-- resume_from=out/kitti_360/kitti_360_backend-None-1_20251226-191228/training_checkpoint_63000.pt
-- override_lr_on_resume=true

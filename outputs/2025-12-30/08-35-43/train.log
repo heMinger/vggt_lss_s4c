@@ -1,3 +1,0 @@
-[2025-12-30 08:35:44,228][dinov2][INFO] - using MLP layer as FFN
-[2025-12-30 08:35:55,882][numexpr.utils][INFO] - Note: NumExpr detected 32 cores but "NUMEXPR_MAX_THREADS" not set, so enforcing safe limit of 16.
-[2025-12-30 08:35:55,882][numexpr.utils][INFO] - NumExpr defaulting to 16 threads.

@@ -1,7 +1,0 @@
-- resume_from=out/kitti_360/kitti_360_backend-None-1_20251230-182003/training_checkpoint_20000.pt
-- use_backbone=false
-- +model_conf.fixed_depth_scale=1.0
-- loss.lambda_segmentation=0.2
-- loss.lambda_render_semantic=0.0
-- loss.lambda_entropy=0.005
-- name=kitti_360_seg02_repair_20k
