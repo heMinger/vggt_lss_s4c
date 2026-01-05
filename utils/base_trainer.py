@@ -25,10 +25,12 @@ from torch.cuda.amp import autocast, GradScaler
 from utils.array_operations import to
 from utils.metrics import MeanMetric
 
-# used for debugging
-torch.autograd.set_detect_anomaly(True)
+
 
 def base_training(local_rank, config, get_dataflow, initialize, get_metrics, visualize):
+
+    # Optional autograd anomaly detection (very slow). Enable only for debugging.
+    torch.autograd.set_detect_anomaly(bool(config.get("detect_anomaly", False)))
 
     # copy the segmentation mode to the data and model_conf part of the config
     config['data']['segmentation_mode'] = config.get("segmentation_mode", None)
@@ -73,7 +75,16 @@ def base_training(local_rank, config, get_dataflow, initialize, get_metrics, vis
     config["num_iters_per_epoch"] = len(train_loader)
     model, optimizer, criterion, lr_scheduler = initialize(config, logger)
 
-    logger.info(f"Model parameters: {sum(p.numel() for p in model.parameters())}")
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    frozen_params = total_params - trainable_params
+
+    logger.info(f"Model parameters: {total_params}")
+    logger.info(
+        f"Trainable parameters: {trainable_params}"
+        + (f" ({(trainable_params / total_params):.2%})" if total_params > 0 else "")
+    )
+    logger.info(f"Frozen parameters: {frozen_params}")
 
     # Let's now setup evaluator engine to perform model's validation and compute metrics
     metrics = get_metrics(config, device)
@@ -368,6 +379,23 @@ def create_trainer(model, optimizer, criterion, lr_scheduler, train_sampler, con
     with_amp = config["with_amp"]
     scaler = GradScaler(enabled=with_amp)
 
+    grad_accum_steps = int(config.get("grad_accum_steps", 1) or 1)
+    if grad_accum_steps < 1:
+        raise ValueError(f"grad_accum_steps must be >= 1, got {grad_accum_steps}")
+
+    # Track whether we've accumulated gradients that haven't been stepped yet.
+    _accum_has_grads = {"value": False}
+
+    def _optimizer_step_if_needed(force: bool = False) -> None:
+        if not _accum_has_grads["value"]:
+            return
+        if not force:
+            return
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
+        _accum_has_grads["value"] = False
+
     def train_step(engine, data: dict):
         if "t__get_item__" in data:
             timing = {"t__get_item__": torch.mean(data["t__get_item__"]).item()}
@@ -384,6 +412,10 @@ def create_trainer(model, optimizer, criterion, lr_scheduler, train_sampler, con
 
         _start_time = time.time()
 
+        # Zero grad at the start of an accumulation window.
+        if grad_accum_steps == 1 or (engine.state.iteration - 1) % grad_accum_steps == 0:
+            optimizer.zero_grad(set_to_none=True)
+
         with autocast(enabled=with_amp):
             data = model(data)
 
@@ -394,10 +426,17 @@ def create_trainer(model, optimizer, criterion, lr_scheduler, train_sampler, con
         timing["t_loss"] = time.time() - _start_time
 
         _start_time = time.time()
-        optimizer.zero_grad()
-        scaler.scale(loss).backward()
-        scaler.step(optimizer)
-        scaler.update()
+        loss_to_backprop = loss / float(grad_accum_steps)
+        scaler.scale(loss_to_backprop).backward()
+        _accum_has_grads["value"] = True
+
+        # Step optimizer at the end of the accumulation window.
+        if grad_accum_steps == 1 or engine.state.iteration % grad_accum_steps == 0:
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad(set_to_none=True)
+            _accum_has_grads["value"] = False
+
         timing["t_backward"] = time.time() - _start_time
 
         return {
@@ -410,6 +449,13 @@ def create_trainer(model, optimizer, criterion, lr_scheduler, train_sampler, con
 
     trainer = Engine(train_step)
     trainer.logger = logger
+
+    # Flush any pending gradient accumulation at epoch/fit end.
+    def _flush_pending(engine):
+        _optimizer_step_if_needed(force=True)
+
+    trainer.add_event_handler(Events.EPOCH_COMPLETED, _flush_pending)
+    trainer.add_event_handler(Events.COMPLETED, _flush_pending)
 
     for name, metric in metrics.items():
         metric.attach(trainer, name)

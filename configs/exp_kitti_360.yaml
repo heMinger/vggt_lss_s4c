@@ -47,6 +47,10 @@ model_conf:
     #   legacy_rgb_seg: reuse the previous image+label handling when labels are incomplete.
     lss_context_mode: vggt_features
 
+    # VGGT aggregator (backbone) finetuning.
+    # Default keeps it frozen for stability; set false if metrics plateau and you want to finetune.
+    freeze_vggt_aggregator: true
+
     code:
         num_freqs: 6
         freq_factor: 1.5

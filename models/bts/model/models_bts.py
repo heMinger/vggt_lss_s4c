@@ -21,7 +21,11 @@ class BTSNet(torch.nn.Module):
         super().__init__()
 
         from vggt.vggt.models.vggt import VGGT
-        self.vggt = VGGT.from_pretrained("/home/lmh/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/fake-commit")
+        freeze_vggt_aggregator = bool(conf.get("freeze_vggt_aggregator", True))
+        self.vggt = VGGT.from_pretrained(
+            "/home/lmh/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/fake-commit",
+            freeze_aggregator=freeze_vggt_aggregator,
+        )
 
         # Learnable global depth scale to reconcile DA3 pseudo depth with metric camera poses.
         # Can be overridden by a fixed value via conf["fixed_depth_scale"].

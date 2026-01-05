@@ -58,7 +58,16 @@ def base_evaluation(local_rank, config, get_dataflow, initialize, get_metrics):
         model.load_state_dict(checkpoint, strict=False)
     model.to(device)
 
-    logger.info(f"Model parameters: {sum(p.numel() for p in model.parameters())}")
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    frozen_params = total_params - trainable_params
+
+    logger.info(f"Model parameters: {total_params}")
+    logger.info(
+        f"Trainable parameters: {trainable_params}"
+        + (f" ({(trainable_params / total_params):.2%})" if total_params > 0 else "")
+    )
+    logger.info(f"Frozen parameters: {frozen_params}")
 
     # Let's now setup evaluator engine to perform model's validation and compute metrics
     metrics = get_metrics(config, device)

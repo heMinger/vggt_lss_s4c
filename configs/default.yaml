@@ -4,6 +4,9 @@ seed: 0
 output_path: "out/default"
 
 batch_size: 16
+# Gradient accumulation steps (effective batch = batch_size * grad_accum_steps).
+# Set >1 to simulate larger batches without increasing VRAM.
+grad_accum_steps: 1
 num_workers: 4
 # num_workers: 1
 
@@ -59,6 +62,9 @@ num_steps: 100000
 backend: null
 nproc_per_node: null
 with_amp: false
+
+# Debug-only: enables torch.autograd anomaly detection (VERY slow)
+detect_anomaly: false
 
 # Default loss options live in experiment configs (e.g., exp_kitti_360*.yaml),
 # but we keep new loss knobs here for discoverability when using structured configs.
